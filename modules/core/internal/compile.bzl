@@ -408,6 +408,7 @@ def proto_compile(ctx, options, extra_protoc_args, extra_protoc_files):
     output_files = depset()
     output_dirs = depset()
     prefix_path = ctx.attr.prefix_path
+    files_by_basename = {}
 
     # Merge outputs
     if premerge_dirs:
@@ -500,11 +501,13 @@ def proto_compile(ctx, options, extra_protoc_args, extra_protoc_files):
                 path = ctx.label.name + "/" + path
 
             # Copy file to output
-            output_files.append(copy_file(
+            output_file = copy_file(
                 ctx,
                 file,
                 path,
-            ))
+            )
+            output_files.append(output_file)
+            files_by_basename[output_file.basename] = depset([output_file])
 
         output_files = depset(direct = output_files)
 
@@ -523,4 +526,5 @@ def proto_compile(ctx, options, extra_protoc_args, extra_protoc_files):
             files = all_outputs,
             runfiles = ctx.runfiles(transitive_files = all_outputs),
         ),
+        OutputGroupInfo(**files_by_basename),
     ]
